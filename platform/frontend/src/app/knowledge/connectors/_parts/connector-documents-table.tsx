@@ -22,6 +22,7 @@ import {
   useDeleteConnectorDocument,
 } from "@/lib/knowledge/kb-document.query";
 import { formatDate } from "@/lib/utils";
+import { EmbeddingStatusBadge } from "./embedding-status-badge";
 
 type PaginationMeta =
   archestraApiTypes.GetConnectorDocumentsResponses["200"]["pagination"];
@@ -120,6 +121,17 @@ export function ConnectorDocumentsTable({
           ) : (
             <span className="text-sm text-muted-foreground">-</span>
           ),
+      },
+      {
+        id: "embeddingStatus",
+        accessorKey: "embeddingStatus",
+        header: "Status",
+        cell: ({ row }) => (
+          <EmbeddingStatusBadge
+            status={row.original.embeddingStatus}
+            embeddingError={row.original.embeddingError ?? null}
+          />
+        ),
       },
       {
         id: "updatedAt",

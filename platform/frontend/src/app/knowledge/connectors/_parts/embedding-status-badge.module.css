@@ -1,0 +1,120 @@
+/*
+ * Styling for the knowledge document embedding-status badge and its failure
+ * tooltip. Authored as a CSS module (no Tailwind utilities) but wired to the
+ * shared theme tokens so it stays consistent across light/dark/white-label
+ * themes. The tooltip itself renders through the shared Radix-based portal, so
+ * it never clips inside the scrollable documents table.
+ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Status variants ---- */
+
+.statusPending {
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+}
+
+.statusProcessing {
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+}
+
+/* The processing dot gently pulses to signal in-flight work. */
+.statusProcessing .dot {
+  animation: embedding-pulse 1.4s ease-in-out infinite;
+}
+
+.statusCompleted {
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+}
+
+.statusCompleted .dot {
+  /* No success token exists in the theme palette, so derive a stable green. */
+  background-color: oklch(0.72 0.19 145);
+}
+
+.statusFailed {
+  color: var(--destructive);
+  background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+  border-color: color-mix(in oklab, var(--destructive) 35%, transparent);
+}
+
+/* The failed badge is interactive (hover/focus reveals the reason tooltip). */
+.interactive {
+  cursor: help;
+}
+
+.interactive:focus-visible {
+  outline: 2px solid var(--destructive);
+  outline-offset: 2px;
+}
+
+/* ---- Failure tooltip layout ---- */
+
+.tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tooltipTitle {
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.tooltipMessage {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: color-mix(in oklab, var(--popover-foreground) 80%, transparent);
+}
+
+@keyframes embedding-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusProcessing .dot {
+    animation: none;
+  }
+}

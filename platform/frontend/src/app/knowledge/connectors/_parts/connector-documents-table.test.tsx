@@ -37,6 +37,14 @@ const mockLongContentDocument = {
   title: "Long Doc",
 };
 
+const mockFailedDocument = {
+  ...mockDocument,
+  id: "doc-3",
+  title: "Broken Doc",
+  embeddingStatus: "failed",
+  embeddingError: "dimension_mismatch",
+};
+
 vi.mock("@/lib/hooks/use-data-table-query-params", () => ({
   useDataTableQueryParams: () => ({
     searchParams: new URLSearchParams(""),
@@ -51,7 +59,7 @@ vi.mock("@/lib/hooks/use-data-table-query-params", () => ({
 vi.mock("@/lib/knowledge/kb-document.query", () => ({
   useConnectorDocuments: () => ({
     data: {
-      data: [mockDocument, mockLongContentDocument],
+      data: [mockDocument, mockLongContentDocument, mockFailedDocument],
       pagination: {
         currentPage: 1,
         limit: 10,
@@ -92,6 +100,15 @@ describe("ConnectorDocumentsTable", () => {
     expect(screen.getByText("Quarterly Plan")).toBeInTheDocument();
     expect(screen.queryByText("jira")).not.toBeInTheDocument();
     expect(screen.getByText("Long Doc")).toBeInTheDocument();
+  });
+
+  it("renders a failed embedding badge with a human-readable reason", () => {
+    render(<ConnectorDocumentsTable connectorId="connector-1" />);
+
+    expect(screen.getByText("Failed")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Embedding failed:.*dimension mismatch/i),
+    ).toBeInTheDocument();
   });
 
   it("opens preview dialog from row action", async () => {
